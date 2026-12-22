@@ -16,6 +16,7 @@ Setup:
 4. Run: python reddit_toxicity_server.py
 """
 
+import os
 import praw
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -25,8 +26,8 @@ import time
 from typing import List, Dict, Any
 
 # ===== REDDIT CONFIGURATION =====
-REDDIT_CLIENT_ID = "LMUF4NdFuf3HF8OwMS3KJw"
-REDDIT_CLIENT_SECRET = "g8vywXGmClkID4tmkCW53OlBWSrGRw"
+REDDIT_CLIENT_ID = os.environ["REDDIT_CLIENT_ID"]
+REDDIT_CLIENT_SECRET = os.environ["REDDIT_CLIENT_SECRET"]
 # =================================
 
 # Toxic behavior keywords for targeted search
