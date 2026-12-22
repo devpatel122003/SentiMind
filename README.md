@@ -16,7 +16,7 @@ The Python components have separate roles.
 
 Load the repository root as an unpacked extension in Chrome developer mode. Check the extension service worker console before opening any chat. Verify host permissions and network destinations first.
 
-Use fresh Python virtual environments instead of the bundled environment. The two requirements files omit imports used by the scripts. From the root, install the relevant dependencies in each environment.
+Use fresh Python virtual environments for each service. The two requirements files omit imports used by the scripts. From the root, install the relevant dependencies in each environment.
 
 ```sh
 # Reddit service
@@ -25,16 +25,16 @@ python -m pip install -r mcp-server/requirements.txt flask flask-cors praw
 python -m pip install -r dedalus-agent/requirements.txt dedalus-labs websockets
 ```
 
-Before starting services, remove any inherited credentials from the working copy and configure authorized test credentials. The Reddit client uses constants in the server source. A shell variable alone will not override a literal. The agent loads dotenv configuration for the SDK. Keep real chat history out of these development services.
+Set `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` in the environment of the Flask process before startup. Both variables are required. For the analysis agent, copy [the example](dedalus-agent/.env.example) to `dedalus-agent/.env` and supply your own DEDALUS_API_KEY locally. Keep real chat history out of these development services.
 
-Run `python mcp-server/server.py` on an isolated network and check `curl http://127.0.0.1:8000/health`. Start `python dedalus-agent/websocket_server.py` separately. Review service URLs and provider usage before running `python dedalus-agent/agent.py`, which can contact external services. A healthy Flask response checks only that process.
+Run `python mcp-server/server.py` on an isolated network and check `curl http://127.0.0.1:8000/health`. Start `python dedalus-agent/websocket_server.py` separately. Review service URLs and provider usage before running `python dedalus-agent/agent.py`, which can contact external services. Startup runs a self-test and the health endpoint contacts Reddit. Inspect the connection and subreddit status fields even if the HTTP response succeeds.
 
 ## Which component handles each request?
 
 | Interface | Responsibility | First diagnostic |
 | --- | --- | --- |
 | Extension popup and content scripts | Present browser-side signals on matching pages | Inspect [host matches and permissions](manifest.json), then the content script console. |
-| Flask on port 8000 | Retrieve discussion material and apply pattern checks | Test the health endpoint before making Reddit requests. |
+| Flask on port 8000 | Retrieve discussion material and apply pattern checks | Check the health response with authorized test credentials. |
 | Dedalus agent | Request context and produce analysis | Check required imports and SDK configuration in a fresh environment. |
 | WebSocket relay on port 8765 | Broadcast analysis to connected clients | Inspect client registration before debugging the popup. |
 
