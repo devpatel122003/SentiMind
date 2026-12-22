@@ -29,4 +29,36 @@ Before starting services, remove any inherited credentials from the working copy
 
 Run `python mcp-server/server.py` on an isolated network and check `curl http://127.0.0.1:8000/health`. Start `python dedalus-agent/websocket_server.py` separately. Review service URLs and provider usage before running `python dedalus-agent/agent.py`, which can contact external services. A healthy Flask response checks only that process.
 
+## Which component handles each request?
+
+| Interface | Responsibility | First diagnostic |
+| --- | --- | --- |
+| Extension popup and content scripts | Present browser-side signals on matching pages | Inspect [host matches and permissions](manifest.json), then the content script console. |
+| Flask on port 8000 | Retrieve discussion material and apply pattern checks | Test the health endpoint before making Reddit requests. |
+| Dedalus agent | Request context and produce analysis | Check required imports and SDK configuration in a fresh environment. |
+| WebSocket relay on port 8765 | Broadcast analysis to connected clients | Inspect client registration before debugging the popup. |
+
+The relay keeps a set of connected clients. Use a private local network and one test profile. Treat analysis messages as visible to connected clients. Avoid real conversations in fixtures, screenshots and logs.
+
+## Example request shape
+
+For `POST /search_toxic_posts`, the Flask handler accepts a JSON object such as the following. This route can contact Reddit.
+
+```json
+{"keyword": "example", "limit": 2}
+```
+
+The request limits material to inspect. It does not establish whether a discussion is harmful. Compare the original thread context with any pattern match before interpreting the result.
+
+## Check imports without starting the services
+
+Run each check in its corresponding environment after installation.
+
+```sh
+python -c "import flask, flask_cors, praw"
+python -c "import aiohttp, dedalus_labs, dotenv, websockets"
+```
+
+These checks isolate dependency problems before any provider calls. Keep the unpacked extension separate from backend configuration when packaging it for distribution.
+
 See [contribution notes](CONTRIBUTING.md) and the [MIT license](LICENSE).
